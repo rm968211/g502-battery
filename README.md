@@ -26,6 +26,8 @@ Right-click the skin and choose **Settings...** to change the font, colors, size
 
 If Rainmeter groups custom menu items, look under **Custom skin actions**.
 
+Left-click the battery to open G HUB, if you have it. To open something else, change `ClickOpens` in `G502Battery.ini`.
+
 ## Uninstall
 
 Unload the skin in Rainmeter, then delete `Documents\Rainmeter\Skins\G502Battery`.
