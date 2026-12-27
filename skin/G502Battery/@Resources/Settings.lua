@@ -1,5 +1,5 @@
 -- Changes settings, saves them to Settings.inc and updates the battery skin live.
-local LIMITS = { FontSize = { 6, 60 }, Opacity = { 40, 255 }, BatterySize = { 14, 120 }, LowLevel = { 0, 90 }, PollSeconds = { 30, 3600 } }
+local LIMITS = { FontSize = { 6, 60 }, Opacity = { 40, 255 }, BatterySize = { 24, 200 }, LowLevel = { 0, 90 }, PollSeconds = { 30, 3600 } }
 
 function Initialize() end
 function Update() return 0 end
