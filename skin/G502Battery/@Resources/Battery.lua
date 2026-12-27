@@ -79,7 +79,7 @@ end
 function Render()
   local k = Num('BatterySize', 26) / 26 -- everything below is drawn for a 26 px tall battery
   local e = hover * hover * (3 - 2 * hover) -- ease in and out
-  local font = Num('FontSize', 20)
+  local font = Num('FontSize', 15)
   -- The canvas leaves room around the battery for the glow and the number.
   local W, H = math.max(100, font * 4.6), math.max(44, font * 1.9)
   local cx, cy = W / 2, H / 2
@@ -111,14 +111,14 @@ function Render()
 
   -- Upright battery: 14 x 23 body with the terminal on top.
   local left, top = cx - 7, cy - 10
-  local line = css(mix(low and rgb('LowColor') or textColor, mix(status, white, 0.6), known and e or 0), known and rest + (90 - rest) * e or alpha) -- steps back behind the number
-  set('MeterBattery', 'Shape', 'Rectangle ' .. list(left + 0.75, top + 0.75, 12.5, 21.5, 3.5) .. ' | Fill Color 0,0,0,60 | StrokeWidth ' .. px(1.5) .. ' | Stroke Color ' .. line)
+  local line = css(mix(low and rgb('LowColor') or textColor, mix(status, white, 0.6), known and e or 0), known and rest + (120 - rest) * e or alpha) -- steps back behind the number
+  set('MeterBattery', 'Shape', 'Rectangle ' .. list(left + 0.75, top + 0.75, 12.5, 21.5, 3.5) .. ' | Fill Color ' .. css(black, 60 + (known and 100 * e or 0)) .. ' | StrokeWidth ' .. px(1.5) .. ' | Stroke Color ' .. line)
   set('MeterBattery', 'Shape2', 'Rectangle ' .. list(cx - 2.5, top - 3, 5, 2, 0.8) .. ' | StrokeWidth 0 | Fill Color ' .. line)
 
   local level = known and 17 * math.min(100, percent) / 100 or 0
   if level > 0 then
     local base = mix(low and rgb('LowColor') or rgb('FillColor'), status, e)
-    set('MeterFill', 'Depth', '270 | ' .. css(mix(base, white, 0.22), alpha) .. ' ; 0.0 | ' .. css(base, alpha) .. ' ; 0.5 | ' .. css(mix(base, black, 0.28), alpha) .. ' ; 1.0')
+    set('MeterFill', 'Depth', '270 | ' .. css(mix(base, white, 0.22 - 0.1 * e), alpha) .. ' ; 0.0 | ' .. css(base, alpha) .. ' ; 0.5 | ' .. css(mix(base, black, 0.28 * (1 - e)), alpha) .. ' ; 1.0')
     set('MeterFill', 'Shape', 'Rectangle ' .. list(left + 3, top + 20 - level, 8, level, math.min(1.5, level / 2)) .. ' | StrokeWidth 0 | Fill LinearGradient Depth')
   else
     set('MeterFill', 'Shape', none)
@@ -145,7 +145,7 @@ function Render()
   set('MeterText', 'FontFace', SKIN:GetVariable('FontFace'))
   set('MeterText', 'FontSize', px(font * (0.8 + 0.2 * e)))
   set('MeterText', 'FontColor', css(textColor, 255 * e))
-  set('MeterText', 'InlineSetting', 'Shadow | 0 | ' .. px(1 + 1.5 * e) .. ' | ' .. px(2) .. ' | ' .. css(black, 170 * e))
+  set('MeterText', 'InlineSetting', 'Shadow | 0 | ' .. px(1 + 1.5 * e) .. ' | ' .. px(2) .. ' | ' .. css(black, 210 * e))
   set('MeterText', 'X', px(cx))
   set('MeterText', 'Y', px(cy + 4 - 4 * e))
 
