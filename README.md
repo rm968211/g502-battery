@@ -22,7 +22,7 @@ The battery reader is not code-signed, so Windows may show a warning.
 
 ## Settings
 
-Right-click the skin and choose **Settings...** to change the font, colors, sizes, opacity, glow (strength, width, height, spread), low-battery level and how often it checks. The percentage and the glow can each be shown on hover or always. Click a font or color to type a new one. **Reset to default** restores everything except the skin's position.
+Right-click the skin and choose **Settings...** to change the font, colors, sizes, opacity, glow (strength, width, height, spread), low-battery level and how often it checks. The percentage and the glow can each be shown on hover or always. Click any value to type a new one. **Reset to default** restores everything except the skin's position.
 
 If Rainmeter groups custom menu items, look under **Custom skin actions**.
 

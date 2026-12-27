@@ -33,6 +33,11 @@ function Typed(key)
     if v ~= '' then save(key, v) end
     return
   end
+  if LIMITS[key] then
+    local n = tonumber(v:match('^(%d+%.?%d*)'))
+    if n then save(key, math.max(LIMITS[key][1], math.min(LIMITS[key][2], math.floor(n + 0.5)))) end
+    return
+  end
   local r, g, b = v:match('^(%d+)%s*,%s*(%d+)%s*,%s*(%d+)$')
   if not r then
     local hex = v:match('^#?(%x%x%x%x%x%x)$')
