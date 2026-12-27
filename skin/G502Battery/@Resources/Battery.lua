@@ -77,13 +77,17 @@ local function css(c, alpha)
 end
 
 function Render()
-  local k = Num('BatterySize', 60) / 60 -- everything below is drawn for a 60 px wide battery
+  local k = Num('BatterySize', 26) / 26 -- everything below is drawn for a 26 px tall battery
   local e = hover * hover * (3 - 2 * hover) -- ease in and out
+  local font = Num('FontSize', 20)
+  -- The canvas leaves room around the battery for the glow and the number.
+  local W, H = math.max(100, font * 4.6), math.max(44, font * 1.9)
+  local cx, cy = W / 2, H / 2
   local known = percent >= 0 and state ~= 'none'
   local low = known and state ~= 'charging' and state ~= 'full' and percent <= Num('LowLevel', 20)
-  local full = Num('Opacity', 240)
-  local rest = state == 'sleep' and full * 0.5 or full
-  local alpha = rest + (full - rest) * e
+  local rest = Num('Opacity', 200)
+  if state == 'sleep' then rest = rest * 0.55 end
+  local alpha = rest + (255 - rest) * e
   local white, black = { 255, 255, 255 }, { 0, 0, 0 }
   local textColor = rgb('TextColor')
   local status = known and statusColor(percent) or textColor
@@ -95,60 +99,61 @@ function Render()
   end
   local none = 'Rectangle 0,0,1,1 | StrokeWidth 0 | Fill Color 0,0,0,0'
 
-  -- Glow: stacked outlines, each wider and fainter than the last.
-  for i = 1, 7 do
-    local shape = none
-    if e > 0 and known then
-      shape = 'Rectangle ' .. list(9, 9, 58, 26, 8) .. ' | Fill Color 0,0,0,0 | StrokeWidth ' .. px(2 + i * 2) .. ' | Stroke Color ' .. css(status, 26 * e)
-    end
-    set('MeterGlow', i == 1 and 'Shape' or 'Shape' .. i, shape)
+  -- Glow: light spreading out from the middle of the battery and fading to nothing.
+  if e > 0 and known then
+    local grow = 0.35 + 0.65 * e
+    set('MeterGlow', 'Light', '0,0 | ' .. css(mix(status, white, 0.25), 250 * e) .. ' ; 0.0 | ' .. css(status, 215 * e) .. ' ; 0.25 | ' .. css(status, 125 * e)
+      .. ' ; 0.5 | ' .. css(status, 40 * e) .. ' ; 0.77 | ' .. css(status, 0) .. ' ; 1.0')
+    set('MeterGlow', 'Shape', 'Ellipse ' .. list(cx, cy, 49 * grow, 22 * grow) .. ' | StrokeWidth 0 | Fill RadialGradient Light')
+  else
+    set('MeterGlow', 'Shape', none)
   end
 
-  local line = css(mix(low and rgb('LowColor') or textColor, mix(status, white, 0.55), known and e or 0), alpha)
-  set('MeterBattery', 'Shape', 'Rectangle ' .. list(9, 9, 58, 26, 8) .. ' | Fill Color 0,0,0,60 | StrokeWidth ' .. px(2) .. ' | Stroke Color ' .. line)
-  set('MeterBattery', 'Shape2', 'Rectangle ' .. list(70, 17.5, 3, 9, 1.5) .. ' | StrokeWidth 0 | Fill Color ' .. line)
+  -- Upright battery: 14 x 23 body with the terminal on top.
+  local left, top = cx - 7, cy - 10
+  local line = css(mix(low and rgb('LowColor') or textColor, mix(status, white, 0.6), known and e or 0), known and rest + (90 - rest) * e or alpha) -- steps back behind the number
+  set('MeterBattery', 'Shape', 'Rectangle ' .. list(left + 0.75, top + 0.75, 12.5, 21.5, 3.5) .. ' | Fill Color 0,0,0,60 | StrokeWidth ' .. px(1.5) .. ' | Stroke Color ' .. line)
+  set('MeterBattery', 'Shape2', 'Rectangle ' .. list(cx - 2.5, top - 3, 5, 2, 0.8) .. ' | StrokeWidth 0 | Fill Color ' .. line)
 
-  -- The fill is lighter on top and darker below, which gives it some depth.
-  local width = known and 52 * math.min(100, percent) / 100 or 0
-  if width > 0 then
+  local level = known and 17 * math.min(100, percent) / 100 or 0
+  if level > 0 then
     local base = mix(low and rgb('LowColor') or rgb('FillColor'), status, e)
-    local a = alpha * (0.85 + 0.13 * e)
-    set('MeterFill', 'Depth', '270 | ' .. css(mix(base, white, 0.22), a) .. ' ; 0.0 | ' .. css(base, a) .. ' ; 0.5 | ' .. css(mix(base, black, 0.28), a) .. ' ; 1.0')
-    set('MeterFill', 'Shape', 'Rectangle ' .. list(12, 12, width, 20, math.min(5, width / 2)) .. ' | StrokeWidth 0 | Fill LinearGradient Depth')
+    set('MeterFill', 'Depth', '270 | ' .. css(mix(base, white, 0.22), alpha) .. ' ; 0.0 | ' .. css(base, alpha) .. ' ; 0.5 | ' .. css(mix(base, black, 0.28), alpha) .. ' ; 1.0')
+    set('MeterFill', 'Shape', 'Rectangle ' .. list(left + 3, top + 20 - level, 8, level, math.min(1.5, level / 2)) .. ' | StrokeWidth 0 | Fill LinearGradient Depth')
   else
     set('MeterFill', 'Shape', none)
   end
 
-  -- Charging and sleeping icons sit in the middle at rest and slide left to make room for the number.
-  local bx = 38 - 18 * e
-  local solid = ' | StrokeWidth 0 | Fill Color ' .. css(textColor, alpha)
+  -- Charging and sleeping icons sit on the battery at rest and slide out beside the number on hover.
+  local bx, by = cx - (font * 1.05 + 10) * e, cy + 1.5 * (1 - e)
+  local solid = ' | StrokeWidth 0 | Fill Color ' .. css(textColor, state == 'sleep' and math.max(alpha, 170) or 255)
   set('MeterBadge', 'Shape2', ''); set('MeterBadge', 'Shape3', '')
-  local badge = known and (state == 'sleep' or state == 'charging')
-  if badge and state == 'sleep' then
-    set('MeterBadge', 'Shape', 'Ellipse ' .. list(bx, 22.4, 5.5) .. solid)
-    set('MeterBadge', 'Shape2', 'Ellipse ' .. list(bx + 3, 20.2, 4.9) .. solid)
+  if known and state == 'sleep' then
+    set('MeterBadge', 'Shape', 'Ellipse ' .. list(bx, by, 4.2) .. solid)
+    set('MeterBadge', 'Shape2', 'Ellipse ' .. list(bx + 2.3, by - 1.7, 3.7) .. solid)
     set('MeterBadge', 'Shape3', 'Combine Shape | Exclude Shape2')
-  elseif badge then
-    set('MeterBadge', 'Bolt', list(bx + 1.6, 14.7) .. ' | LineTo ' .. list(bx - 4.6, 23.2) .. ' | LineTo ' .. list(bx - 0.4, 23.2) .. ' | LineTo ' .. list(bx - 1.6, 29.3)
-      .. ' | LineTo ' .. list(bx + 4.6, 20.8) .. ' | LineTo ' .. list(bx + 0.4, 20.8) .. ' | ClosePath 1')
+  elseif known and state == 'charging' then
+    set('MeterBadge', 'Bolt', list(bx + 1.2, by - 5.8) .. ' | LineTo ' .. list(bx - 3.6, by + 0.9) .. ' | LineTo ' .. list(bx - 0.3, by + 0.9) .. ' | LineTo ' .. list(bx - 1.2, by + 5.8)
+      .. ' | LineTo ' .. list(bx + 3.6, by - 0.9) .. ' | LineTo ' .. list(bx + 0.3, by - 0.9) .. ' | ClosePath 1')
     set('MeterBadge', 'Shape', 'Path Bolt' .. solid)
   else
     set('MeterBadge', 'Shape', none)
   end
 
-  -- The number rises into place in front of the battery and casts a soft shadow on it.
-  local text = known and percent .. '%' or '--'
-  set('MeterText', 'Text', e > 0 and text or '')
+  -- The number grows and rises into place in front of the battery, casting a soft shadow on it.
+  set('MeterText', 'Text', e > 0 and (known and percent .. '%' or '?') or '')
   set('MeterText', 'FontFace', SKIN:GetVariable('FontFace'))
-  set('MeterText', 'FontSize', px(Num('FontSize', 13)))
+  set('MeterText', 'FontSize', px(font * (0.8 + 0.2 * e)))
   set('MeterText', 'FontColor', css(textColor, 255 * e))
-  set('MeterText', 'InlineSetting', 'Shadow | 0 | ' .. px(1 + 2 * e) .. ' | ' .. px(1.6) .. ' | ' .. css(black, 230 * e))
-  set('MeterText', 'X', px(badge and 44 or 38))
-  set('MeterText', 'Y', px(26 - 5 * e))
+  set('MeterText', 'InlineSetting', 'Shadow | 0 | ' .. px(1 + 1.5 * e) .. ' | ' .. px(2) .. ' | ' .. css(black, 170 * e))
+  set('MeterText', 'X', px(cx))
+  set('MeterText', 'Y', px(cy + 4 - 4 * e))
 
-  for _, m in ipairs({ 'MeterBackground', 'MeterGlow', 'MeterFill', 'MeterBattery', 'MeterBadge' }) do
-    set(m, 'W', math.ceil(80 * k)); set(m, 'H', math.ceil(44 * k))
+  for _, m in ipairs({ 'MeterGlow', 'MeterFill', 'MeterBattery', 'MeterBadge' }) do
+    set(m, 'W', math.ceil(W * k)); set(m, 'H', math.ceil(H * k))
   end
+  -- Only the area around the battery reacts to the pointer, so the empty canvas never blocks other skins.
+  set('MeterBackground', 'X', math.floor((cx - 14) * k)); set('MeterBackground', 'W', math.ceil(28 * k)); set('MeterBackground', 'H', math.ceil(H * k))
   -- Only states that need explaining get a tooltip, so it does not cover the hover effect.
   local words = { charging = 'Charging (level is approximate)', full = 'Fully charged',
     sleep = 'Sleeping, switched off or out of range', none = 'No reading: is the receiver plugged in?' }
