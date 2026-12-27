@@ -1,6 +1,6 @@
 [Variables]
 FontFace=Segoe UI Semibold
-FontSize=11
+FontSize=13
 TextColor=255,255,255
 FillColor=119,136,153
 LowColor=186,55,51
