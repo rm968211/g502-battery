@@ -77,11 +77,11 @@ local function css(c, alpha)
 end
 
 function Render()
-  local k = Num('BatterySize', 50) / 44 -- everything below is drawn for a 44 px wide battery
+  local k = Num('BatterySize', 56) / 44 -- everything below is drawn for a 44 px wide battery
   local e = hover * hover * (3 - 2 * hover) -- ease in and out
-  local font = Num('FontSize', 12)
+  local font = Num('FontSize', 10)
   -- The canvas leaves room around the battery for the glow and the number.
-  local W, H = math.max(116, font * 4.6), math.max(38, font * 1.9)
+  local W, H = math.max(94, font * 4.6), math.max(34, font * 1.9)
   local cx, cy = W / 2, H / 2
   local known = percent >= 0 and state ~= 'none'
   local low = known and state ~= 'charging' and state ~= 'full' and percent <= Num('LowLevel', 20)
@@ -102,9 +102,9 @@ function Render()
   -- Glow: light spreading out from the middle of the battery and fading to nothing.
   if e > 0 and known then
     local grow = 0.35 + 0.65 * e
-    set('MeterGlow', 'Light', '0,0 | ' .. css(mix(status, white, 0.25), 250 * e) .. ' ; 0.0 | ' .. css(status, 215 * e) .. ' ; 0.25 | ' .. css(status, 125 * e)
+    set('MeterGlow', 'Light', '0,0 | ' .. css(status, 170 * e) .. ' ; 0.0 | ' .. css(status, 150 * e) .. ' ; 0.25 | ' .. css(status, 108 * e)
       .. ' ; 0.5 | ' .. css(status, 40 * e) .. ' ; 0.77 | ' .. css(status, 0) .. ' ; 1.0')
-    set('MeterGlow', 'Shape', 'Ellipse ' .. list(cx, cy, 56 * grow, 19 * grow) .. ' | StrokeWidth 0 | Fill RadialGradient Light')
+    set('MeterGlow', 'Shape', 'Ellipse ' .. list(cx, cy, 46 * grow, 17 * grow) .. ' | StrokeWidth 0 | Fill RadialGradient Light')
   else
     set('MeterGlow', 'Shape', none)
   end
@@ -143,9 +143,12 @@ function Render()
   -- The number grows and rises into place in front of the battery, casting a soft shadow on it.
   set('MeterText', 'Text', e > 0 and (known and percent .. '%' or '?') or '')
   set('MeterText', 'FontFace', SKIN:GetVariable('FontFace'))
-  set('MeterText', 'FontSize', px(font * (percent == 100 and 0.86 or 1) * (0.8 + 0.2 * e)))
+  local size = font * (percent == 100 and 0.92 or 1) * (0.8 + 0.2 * e)
+  set('MeterText', 'FontSize', px(size))
+  set('MeterText', 'InlineSetting2', 'Size | ' .. px(size * 0.7)) -- a smaller percent sign keeps the focus on the number
+  set('MeterText', 'InlinePattern2', '%')
   set('MeterText', 'FontColor', css(textColor, 255 * e))
-  set('MeterText', 'InlineSetting', 'Shadow | 0 | ' .. px(1 + 1.5 * e) .. ' | ' .. px(2) .. ' | ' .. css(black, 210 * e))
+  set('MeterText', 'InlineSetting', 'Shadow | 0 | ' .. px(1) .. ' | ' .. px(1.2) .. ' | ' .. css(black, 150 * e))
   set('MeterText', 'X', px(cx))
   set('MeterText', 'Y', px(cy + 4 - 4 * e))
 
