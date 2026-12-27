@@ -2,12 +2,12 @@
 
 A Rainmeter skin that shows the battery level of a Logitech G502 LIGHTSPEED wireless mouse. It reads the mouse directly through its USB receiver, so G HUB is not needed, but the two can run side by side.
 
-A mouse icon fills up like a battery next to the percentage.
+A small battery with the percentage inside. Hover over it for the status and the time of the last reading.
 
 | Looks like | Meaning |
 |---|---|
-| Mouse and `88%` | On battery |
-| Lightning bolt and `~85%` | Charging. The level is approximate because charging raises the voltage |
+| `88%` | On battery |
+| Lightning bolt and `85%` | Charging. The level is approximate because charging raises the voltage |
 | `100%` | Fully charged |
 | Moon, dimmed | Mouse is not answering: asleep, switched off or out of range. Shows the last known level |
 | Red | Battery is low (20% or less by default) |

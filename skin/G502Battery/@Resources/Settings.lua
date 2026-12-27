@@ -1,5 +1,5 @@
 -- Changes settings, saves them to Settings.inc and updates the battery skin live.
-local LIMITS = { FontSize = { 8, 80 }, Opacity = { 40, 255 }, IconSize = { 16, 160 }, LowLevel = { 0, 90 }, PollSeconds = { 30, 3600 } }
+local LIMITS = { FontSize = { 6, 24 }, Opacity = { 40, 255 }, BatterySize = { 30, 240 }, LowLevel = { 0, 90 }, PollSeconds = { 30, 3600 } }
 
 function Initialize() end
 function Update() return 0 end
@@ -17,10 +17,6 @@ end
 function Step(key, by)
   local v = (tonumber(SKIN:GetVariable(key)) or 0) + by
   save(key, math.max(LIMITS[key][1], math.min(LIMITS[key][2], v)))
-end
-
-function Toggle(key)
-  save(key, SKIN:GetVariable(key) == '1' and 0 or 1)
 end
 
 function Typed(key)
